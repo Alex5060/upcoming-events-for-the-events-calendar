@@ -23,12 +23,14 @@ si cette dépendance manque.
 
 Le shortcode principal est :
 
-`[alex_tec_events count="3" layout="grid"]`
+`[alex-tec-upcoming-events count="3" layout="grid"]`
 
 Attributs disponibles :
 
 * `count` : de 1 à 20.
-* `cats` : slugs de catégories TEC séparés par des virgules.
+* `taxonomies` : filtres `taxonomie:terme-1,terme-2|autre-taxonomie:terme`.
+* `taxonomy_relation` : relation `AND` (par défaut) ou `OR` entre les taxonomies.
+* `cats` : attribut déprécié, conservé pour les catégories TEC historiques.
 * `tags` : slugs d'étiquettes séparés par des virgules.
 * `heading` : titre affiché au-dessus du composant.
 * `layout` : `grid` ou `list`.
@@ -38,7 +40,15 @@ Attributs disponibles :
 * `button_url` et `button_label` : bouton optionnel.
 * `class` : classes CSS supplémentaires.
 
-`[clair_events]` reste disponible comme alias de compatibilité.
+Exemple avec une relation `OR` :
+
+`[alex-tec-upcoming-events layout="list" count="3" taxonomies="pathologie:pr|tribe_events_cat:arbre-a-paroles" taxonomy_relation="OR" date_format="j F" class="clair-events--patho"]`
+
+Ce shortcode affiche les événements correspondant à la pathologie `pr` ou à
+la catégorie `arbre-a-paroles`.
+
+`[alex_tec_events]` reste temporairement disponible comme alias de compatibilité.
+Le thème enfant CLAIR peut enregistrer `[clair_events]` avec le même callback.
 
 == Changelog ==
 

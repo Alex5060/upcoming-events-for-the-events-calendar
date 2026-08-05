@@ -12,8 +12,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Alex_TEC_Upcoming_Events_Shortcode {
 
-	const SHORTCODE        = 'alex_tec_events';
-	const LEGACY_SHORTCODE = 'clair_events';
+	const POST_TYPE            = 'tribe_events';
+	const SHORTCODE            = 'alex-tec-upcoming-events';
+	const PREVIOUS_SHORTCODE   = 'alex_tec_events';
+	const LEGACY_CATS_TAXONOMY = 'tribe_events_cat';
+	const LEGACY_TAGS_TAXONOMY = 'post_tag';
 
 	/**
 	 * Instance partagée.
@@ -36,11 +39,9 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Enregistre les deux noms de shortcode.
+	 * Enregistre les hooks du module.
 	 */
 	private function __construct() {
-		add_shortcode( self::SHORTCODE, array( $this, 'render_shortcode' ) );
-		add_shortcode( self::LEGACY_SHORTCODE, array( $this, 'render_shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 	}
 
@@ -69,28 +70,36 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 
 		$atts = shortcode_atts(
 			array(
-				'count'          => 3,
-				'cats'           => '',
-				'heading'        => '',
-				'button_url'     => '',
-				'button_label'   => __( 'Voir tout l’agenda', 'alex-tec-components' ),
-				'class'          => '',
-				'layout'         => 'grid',
-				'date_format'    => 'j F',
-				'show_excerpt'   => 0,
-				'featured_first' => 1,
-				'tags'           => '',
+				'count'             => 3,
+				'cats'              => '',
+				'taxonomies'        => '',
+				'taxonomy_relation' => 'AND',
+				'heading'           => '',
+				'button_url'        => '',
+				'button_label'      => __( 'Voir tout l’agenda', 'alex-tec-components' ),
+				'class'             => '',
+				'layout'            => 'grid',
+				'date_format'       => 'j F',
+				'show_excerpt'      => 0,
+				'featured_first'    => 1,
+				'tags'              => '',
 			),
 			(array) $atts,
 			$shortcode_tag ? $shortcode_tag : self::SHORTCODE
 		);
 
+		$taxonomy_relation = strtoupper( sanitize_text_field( $atts['taxonomy_relation'] ) );
+
+		if ( ! in_array( $taxonomy_relation, array( 'AND', 'OR' ), true ) ) {
+			$taxonomy_relation = 'AND';
+		}
+
 		$count          = max( 1, min( 20, absint( $atts['count'] ) ) );
-		$cat_slugs      = $this->sanitize_slugs( $atts['cats'] );
 		$tag_slugs      = $this->sanitize_slugs( $atts['tags'] );
+		$tax_query      = $this->build_tax_query( $atts['taxonomies'], $atts['cats'], $tag_slugs, $taxonomy_relation );
 		$layout         = in_array( $atts['layout'], array( 'grid', 'list' ), true ) ? $atts['layout'] : 'grid';
 		$featured_first = 1 === absint( $atts['featured_first'] );
-		$events         = $this->get_upcoming_events( $count, $cat_slugs, $tag_slugs, $featured_first );
+		$events         = $this->get_upcoming_events( $count, $tax_query, $featured_first );
 		$custom_classes = preg_split( '/\s+/', trim( (string) $atts['class'] ) );
 		$classes        = array(
 			'alex-tec-events',
@@ -122,27 +131,67 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	 */
 	private function sanitize_slugs( $value ) {
 		return array_values(
-			array_filter(
-				array_map(
-					'sanitize_title',
-					array_map( 'trim', explode( ',', (string) $value ) )
+			array_unique(
+				array_filter(
+					array_map(
+						'sanitize_title',
+						array_map( 'trim', explode( ',', (string) $value ) )
+					)
 				)
 			)
 		);
 	}
 
 	/**
+	 * Analyse les filtres "taxonomie:terme-1,terme-2|autre-taxonomie:terme".
+	 *
+	 * Les blocs invalides et les taxonomies non associées aux événements sont
+	 * ignorés. Des blocs répétés pour une même taxonomie sont fusionnés.
+	 *
+	 * @param mixed  $value Valeur de l'attribut taxonomies.
+	 * @param string $post_type Type de contenu à filtrer.
+	 * @return array<string, string[]>
+	 */
+	public function parse_taxonomy_filters( $value, $post_type = self::POST_TYPE ) {
+		$filters = array();
+
+		foreach ( explode( '|', (string) $value ) as $block ) {
+			$parts = explode( ':', trim( $block ), 2 );
+
+			if ( 2 !== count( $parts ) ) {
+				continue;
+			}
+
+			$taxonomy = sanitize_key( trim( $parts[0] ) );
+			$terms     = $this->sanitize_slugs( $parts[1] );
+
+			if (
+				! $taxonomy
+				|| ! $terms
+				|| ! taxonomy_exists( $taxonomy )
+				|| ! is_object_in_taxonomy( $post_type, $taxonomy )
+			) {
+				continue;
+			}
+
+			$existing_terms       = isset( $filters[ $taxonomy ] ) ? $filters[ $taxonomy ] : array();
+			$filters[ $taxonomy ] = array_values( array_unique( array_merge( $existing_terms, $terms ) ) );
+		}
+
+		return $filters;
+	}
+
+	/**
 	 * Retourne les identifiants des prochains événements.
 	 *
-	 * @param int      $count Nombre maximum.
-	 * @param string[] $cat_slugs Catégories TEC.
-	 * @param string[] $tag_slugs Étiquettes WordPress.
-	 * @param bool     $featured_first Place les événements mis en avant en tête.
+	 * @param int                      $count Nombre maximum.
+	 * @param array<int|string, mixed> $tax_query Filtres taxonomiques.
+	 * @param bool                     $featured_first Place les événements mis en avant en tête.
 	 * @return int[]
 	 */
-	private function get_upcoming_events( $count, array $cat_slugs, array $tag_slugs, $featured_first ) {
+	private function get_upcoming_events( $count, array $tax_query, $featured_first ) {
 		$args = array(
-			'post_type'           => 'tribe_events',
+			'post_type'           => self::POST_TYPE,
 			'post_status'         => 'publish',
 			'posts_per_page'      => $count,
 			'fields'              => 'ids',
@@ -160,8 +209,6 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
 		);
-		$tax_query = $this->build_tax_query( $cat_slugs, $tag_slugs );
-
 		if ( $tax_query ) {
 			$args['tax_query'] = $tax_query;
 		}
@@ -204,36 +251,53 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	/**
 	 * Construit les filtres taxonomiques utiles.
 	 *
-	 * @param string[] $cat_slugs Catégories.
-	 * @param string[] $tag_slugs Étiquettes.
+	 * @param mixed    $taxonomy_value Syntaxe multi-taxonomies.
+	 * @param mixed    $cats_value Anciennes catégories TEC.
+	 * @param string[] $tag_slugs Anciennes étiquettes WordPress.
+	 * @param string   $taxonomy_relation Relation entre les taxonomies.
 	 * @return array<int|string, mixed>
 	 */
-	private function build_tax_query( array $cat_slugs, array $tag_slugs ) {
-		$tax_query = array();
+	private function build_tax_query( $taxonomy_value, $cats_value, array $tag_slugs, $taxonomy_relation ) {
+		$tax_query = array(
+			'relation' => $taxonomy_relation,
+		);
+		$filters   = array();
 
-		if ( $cat_slugs ) {
+		if ( '' !== trim( (string) $taxonomy_value ) ) {
+			$filters = $this->parse_taxonomy_filters( $taxonomy_value );
+		} elseif ( '' !== trim( (string) $cats_value ) ) {
+			// Compatibilité avec l'ancien attribut `cats`, désormais déprécié.
+			$filters = $this->parse_taxonomy_filters(
+				self::LEGACY_CATS_TAXONOMY . ':' . (string) $cats_value
+			);
+		}
+
+		if (
+			$tag_slugs
+			&& taxonomy_exists( self::LEGACY_TAGS_TAXONOMY )
+			&& is_object_in_taxonomy( self::POST_TYPE, self::LEGACY_TAGS_TAXONOMY )
+		) {
+			$existing_tags = isset( $filters[ self::LEGACY_TAGS_TAXONOMY ] )
+				? $filters[ self::LEGACY_TAGS_TAXONOMY ]
+				: array();
+
+			$filters[ self::LEGACY_TAGS_TAXONOMY ] = array_values( array_unique( array_merge( $existing_tags, $tag_slugs ) ) );
+		}
+
+		foreach ( $filters as $taxonomy => $terms ) {
+			if ( ! $terms ) {
+				continue;
+			}
+
 			$tax_query[] = array(
-				'taxonomy' => 'tribe_events_cat',
+				'taxonomy' => $taxonomy,
 				'field'    => 'slug',
-				'terms'    => $cat_slugs,
+				'terms'    => $terms,
 				'operator' => 'IN',
 			);
 		}
 
-		if ( $tag_slugs ) {
-			$tax_query[] = array(
-				'taxonomy' => 'post_tag',
-				'field'    => 'slug',
-				'terms'    => $tag_slugs,
-				'operator' => 'IN',
-			);
-		}
-
-		if ( count( $tax_query ) > 1 ) {
-			$tax_query['relation'] = 'AND';
-		}
-
-		return $tax_query;
+		return count( $tax_query ) > 1 ? $tax_query : array();
 	}
 
 	/**
