@@ -1,61 +1,100 @@
 === Alex TEC Components ===
-Contributors: alex5060
-Tags: events, the-events-calendar, shortcode, hero
+Contributors: aeeckhout
+Tags: events, the events calendar, upcoming events, shortcode, event header
 Requires at least: 6.5
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Composants réutilisables pour The Events Calendar.
+Upcoming events grid or list with taxonomy filters, and a clean hero header for single events, for The Events Calendar.
 
 == Description ==
 
-L'extension regroupe deux fonctionnalités indépendantes :
+This plugin adds two independent components to [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/):
 
-* Upcoming Events : grille ou liste filtrable des prochains événements.
-* Single Event Hero : en-tête uniforme pour les fiches événement créées avec l'éditeur de blocs.
+* **Upcoming events**: a shortcode that displays the next events as a card grid or a compact list, filtered by any event taxonomy, with featured events first.
+* **Single event hero**: a header for events built with the block editor, showing the title, date and time, venue, address, cost and the event categories as badges.
 
-The Events Calendar doit être installé et activé. Les modules restent inactifs
-si cette dépendance manque.
+The Events Calendar must be installed and active. Without it, the components stay inactive and an admin notice explains why.
 
-== Shortcodes ==
-
-Le shortcode principal est :
+= Upcoming events shortcode =
 
 `[alex-tec-upcoming-events count="3" layout="grid"]`
 
-Attributs disponibles :
+Attributes:
 
-* `count` : de 1 à 20.
-* `taxonomies` : filtres `taxonomie:terme-1,terme-2|autre-taxonomie:terme`.
-* `taxonomy_relation` : relation `AND` (par défaut) ou `OR` entre les taxonomies.
-* `cats` : attribut déprécié, conservé pour les catégories TEC historiques.
-* `tags` : slugs d'étiquettes séparés par des virgules.
-* `heading` : titre affiché au-dessus du composant.
-* `layout` : `grid` ou `list`.
-* `date_format` : format de date WordPress.
-* `show_excerpt` : `1` pour afficher l'extrait dans la grille.
-* `featured_first` : `1` pour placer les événements mis en avant en tête.
-* `button_url` et `button_label` : bouton optionnel.
-* `class` : classes CSS supplémentaires.
+* `count`: number of events, from 1 to 20. Default `3`.
+* `layout`: `grid` or `list`. Default `grid`.
+* `taxonomies`: filters written as `taxonomy:term-1,term-2|other-taxonomy:term`, using term slugs.
+* `taxonomy_relation`: `AND` (default) or `OR` between taxonomies.
+* `heading`: title displayed above the events.
+* `date_format`: PHP date format. Default `j F`.
+* `time_format`: PHP time format for the list layout. Default: the site time format.
+* `show_excerpt`: `1` to show the excerpt in the grid.
+* `featured_first`: `1` (default) to put featured events first, `0` to keep the date order.
+* `button_url` and `button_label`: optional button below the events.
+* `class`: additional CSS classes.
 
-Exemple avec une relation `OR` :
+Example: the next three events in the `workshops` category or tagged `family`:
 
-`[alex-tec-upcoming-events layout="list" count="3" taxonomies="pathologie:pr|tribe_events_cat:arbre-a-paroles" taxonomy_relation="OR" date_format="j F" class="clair-events--patho"]`
+`[alex-tec-upcoming-events layout="list" taxonomies="tribe_events_cat:workshops|post_tag:family" taxonomy_relation="OR"]`
 
-Ce shortcode affiche les événements correspondant à la pathologie `pr` ou à
-la catégorie `arbre-a-paroles`.
+Events marked "Hide from event listings" in The Events Calendar are never shown.
 
-`[alex_tec_events]` reste temporairement disponible comme alias de compatibilité.
-Le thème enfant CLAIR peut enregistrer `[clair_events]` avec le même callback.
+= Single event hero =
+
+The hero replaces the default header of single events built with the block editor. The "Event Date Time" block is hidden on those pages because the hero already shows the same information.
+
+If your theme ships its own `tribe/events/single-event-blocks.php` template, the theme template is used and you can call `alex_tec_components_render_event_hero()` from it.
+
+= Customization =
+
+Both components can be styled with CSS custom properties (see the top of each stylesheet) and their views can be overridden by copying them into your theme:
+
+* `your-theme/alex-tec-components/upcoming-events/grid.php`
+* `your-theme/alex-tec-components/upcoming-events/list.php`
+* `your-theme/alex-tec-components/single-event-hero/hero.php`
+
+Filters for developers:
+
+* `alex_tec_event_hero_taxonomies`: taxonomies shown as badges. Default `array( 'tribe_events_cat' )`.
+* `alex_tec_event_hero_link_terms`: link badges to their archive. Default `true`.
+* `alex_tec_event_hero_max_terms`: maximum badges per taxonomy, `0` for no limit.
+* `alex_tec_event_hero_hide_datetime_block`: hide the "Event Date Time" block below the hero. Default `true`.
+* `alex_tec_event_hero_data` and `alex_tec_event_hero_html`: hero data and HTML.
+* `alex_tec_upcoming_events_classes`, `alex_tec_upcoming_events_button_classes` and `alex_tec_upcoming_events_html`: shortcode classes and HTML.
+* `alex_tec_components_view_path`: path of any view.
+
+== Frequently Asked Questions ==
+
+= Does it work without The Events Calendar? =
+
+No. The plugin only adds components to The Events Calendar and does nothing on its own.
+
+= How do I show tags in the hero as well as categories? =
+
+`add_filter( 'alex_tec_event_hero_taxonomies', fn() => array( 'tribe_events_cat', 'post_tag' ) );`
+
+= The hero does not appear on my events =
+
+The hero is used for events built with the block editor. Check that your theme does not provide its own `tribe/events/single-event-blocks.php` template; if it does, call `alex_tec_components_render_event_hero()` from it.
 
 == Changelog ==
 
+= 3.0.0 =
+
+* Theme-independent release: removed the legacy `[alex_tec_events]` shortcode, the `clair-*` CSS classes, the `clair_event_hero_data` filter and the `clair_render_event_hero()` function.
+* Removed the deprecated `cats` and `tags` attributes; use `taxonomies`.
+* New: event taxonomies shown as badges in the hero.
+* New: `time_format` attribute; times now follow the site time format by default.
+* New: theme-overridable views, CSS custom properties and filters.
+* The upcoming events stylesheet is only loaded on pages that use the shortcode.
+* Events hidden from event listings are no longer shown by the shortcode.
+* All-day events no longer show a time range.
+* English source strings, French translation included.
+
 = 2.0.0 =
 
-* Renommage en Alex TEC Components.
-* Séparation en modules Upcoming Events et Single Event Hero.
-* Ajout du shortcode neutre `[alex_tec_events]`.
-* Conservation de `[clair_events]` et des classes CSS historiques.
-* Intégration du hero dans le plugin avec priorité aux overrides de thème.
+* Renamed to Alex TEC Components and split into the Upcoming Events and Single Event Hero modules.

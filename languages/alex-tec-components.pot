@@ -1,0 +1,43 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Alex TEC Components 3.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/alex-tec-components\n"
+"POT-Creation-Date: 2026-12-21 15:25+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: alex-tec-components\n"
+
+#. Plugin Name of the plugin
+#: alex-tec-components.php
+msgid "Alex TEC Components"
+msgstr ""
+
+#. Description of the plugin
+#: alex-tec-components.php
+msgid "Reusable components for The Events Calendar: upcoming events grid or list, and a hero header for single events."
+msgstr ""
+
+#: alex-tec-components.php:71
+msgid "Alex TEC Components is installed, but its modules stay inactive until The Events Calendar is installed and activated."
+msgstr ""
+
+#: modules/single-event-hero/includes/class-event-hero.php:305
+msgid "Free"
+msgstr ""
+
+#: modules/single-event-hero/views/hero.php:69
+#, php-format
+msgid "+%d more"
+msgid_plural "+%d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/upcoming-events/includes/class-upcoming-events-shortcode.php:76
+msgid "View all events"
+msgstr ""
+
+#: modules/upcoming-events/views/grid.php:29 modules/upcoming-events/views/list.php:29
+msgid "No upcoming events at the moment."
+msgstr ""

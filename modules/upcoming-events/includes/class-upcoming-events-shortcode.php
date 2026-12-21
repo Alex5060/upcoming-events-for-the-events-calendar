@@ -1,6 +1,6 @@
 <?php
 /**
- * Shortcodes des événements à venir.
+ * Upcoming events shortcode.
  *
  * @package Alex_TEC_Components
  */
@@ -8,25 +8,23 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Affiche une sélection des prochains événements TEC.
+ * Displays a selection of upcoming The Events Calendar events.
  */
 class Alex_TEC_Upcoming_Events_Shortcode {
 
-	const POST_TYPE            = 'tribe_events';
-	const SHORTCODE            = 'alex-tec-upcoming-events';
-	const PREVIOUS_SHORTCODE   = 'alex_tec_events';
-	const LEGACY_CATS_TAXONOMY = 'tribe_events_cat';
-	const LEGACY_TAGS_TAXONOMY = 'post_tag';
+	const POST_TYPE    = 'tribe_events';
+	const SHORTCODE    = 'alex-tec-upcoming-events';
+	const STYLE_HANDLE = 'alex-tec-upcoming-events';
 
 	/**
-	 * Instance partagée.
+	 * Shared instance.
 	 *
 	 * @var self|null
 	 */
 	private static $instance = null;
 
 	/**
-	 * Retourne l'instance partagée.
+	 * Returns the shared instance.
 	 *
 	 * @return self
 	 */
@@ -39,30 +37,65 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Enregistre les hooks du module.
+	 * Registers the module hooks.
 	 */
 	private function __construct() {
-		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
 	}
 
 	/**
-	 * Charge la feuille légère du module.
+	 * Registers the stylesheet and enqueues it in the head when the current
+	 * post content uses the shortcode.
+	 *
+	 * Elsewhere (widgets, templates), the stylesheet is enqueued when the
+	 * shortcode renders and is printed in the footer.
 	 */
-	public function enqueue_assets() {
-		wp_enqueue_style(
-			'alex-tec-upcoming-events',
+	public function register_assets() {
+		wp_register_style(
+			self::STYLE_HANDLE,
 			ALEX_TEC_COMPONENTS_URL . 'modules/upcoming-events/assets/upcoming-events.css',
 			array(),
 			ALEX_TEC_COMPONENTS_VERSION
 		);
+
+		if ( $this->current_post_uses_shortcode() ) {
+			wp_enqueue_style( self::STYLE_HANDLE );
+		}
 	}
 
 	/**
-	 * Produit le rendu du shortcode.
+	 * Tells whether the current singular post contains the shortcode or any
+	 * alias registered with the same callback.
 	 *
-	 * @param array<string, mixed> $atts Attributs fournis à WordPress.
-	 * @param string|null          $content Contenu interne inutilisé.
-	 * @param string               $shortcode_tag Nom réellement appelé.
+	 * @return bool
+	 */
+	private function current_post_uses_shortcode() {
+		global $shortcode_tags;
+
+		$post = is_singular() ? get_queried_object() : null;
+
+		if ( ! $post instanceof WP_Post || false === strpos( $post->post_content, '[' ) ) {
+			return false;
+		}
+
+		foreach ( (array) $shortcode_tags as $tag => $callback ) {
+			if (
+				( self::SHORTCODE === $tag || 'alex_tec_render_upcoming_events' === $callback )
+				&& has_shortcode( $post->post_content, $tag )
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Renders the shortcode.
+	 *
+	 * @param array<string, mixed> $atts          Shortcode attributes.
+	 * @param string|null          $content       Unused enclosed content.
+	 * @param string               $shortcode_tag Shortcode name that was called.
 	 * @return string
 	 */
 	public function render_shortcode( $atts, $content = null, $shortcode_tag = '' ) {
@@ -71,18 +104,17 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 		$atts = shortcode_atts(
 			array(
 				'count'             => 3,
-				'cats'              => '',
 				'taxonomies'        => '',
 				'taxonomy_relation' => 'AND',
 				'heading'           => '',
 				'button_url'        => '',
-				'button_label'      => __( 'Voir tout l’agenda', 'alex-tec-components' ),
+				'button_label'      => __( 'View all events', 'alex-tec-components' ),
 				'class'             => '',
 				'layout'            => 'grid',
 				'date_format'       => 'j F',
+				'time_format'       => '',
 				'show_excerpt'      => 0,
 				'featured_first'    => 1,
-				'tags'              => '',
 			),
 			(array) $atts,
 			$shortcode_tag ? $shortcode_tag : self::SHORTCODE
@@ -95,17 +127,17 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 		}
 
 		$count          = max( 1, min( 20, absint( $atts['count'] ) ) );
-		$tag_slugs      = $this->sanitize_slugs( $atts['tags'] );
-		$tax_query      = $this->build_tax_query( $atts['taxonomies'], $atts['cats'], $tag_slugs, $taxonomy_relation );
+		$tax_query      = $this->build_tax_query( $atts['taxonomies'], $taxonomy_relation );
 		$layout         = in_array( $atts['layout'], array( 'grid', 'list' ), true ) ? $atts['layout'] : 'grid';
 		$featured_first = 1 === absint( $atts['featured_first'] );
 		$events         = $this->get_upcoming_events( $count, $tax_query, $featured_first );
+		$time_format    = '' !== trim( (string) $atts['time_format'] )
+			? sanitize_text_field( $atts['time_format'] )
+			: (string) get_option( 'time_format' );
 		$custom_classes = preg_split( '/\s+/', trim( (string) $atts['class'] ) );
 		$classes        = array(
 			'alex-tec-events',
 			'alex-tec-events--' . $layout,
-			'clair-events',
-			'clair-events--' . $layout,
 		);
 
 		foreach ( (array) $custom_classes as $custom_class ) {
@@ -116,17 +148,51 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 			}
 		}
 
-		$view = __DIR__ . '/../views/' . $layout . '.php';
+		/**
+		 * Filters the CSS classes of the component wrapper.
+		 *
+		 * @param string[]             $classes Classes.
+		 * @param array<string, mixed> $atts    Sanitized shortcode attributes.
+		 */
+		$classes = array_unique( array_map( 'sanitize_html_class', (array) apply_filters( 'alex_tec_upcoming_events_classes', $classes, $atts ) ) );
+
+		/**
+		 * Filters the CSS classes of the optional button.
+		 *
+		 * @param string[]             $button_classes Classes.
+		 * @param array<string, mixed> $atts           Sanitized shortcode attributes.
+		 */
+		$button_classes = array_unique(
+			array_map(
+				'sanitize_html_class',
+				(array) apply_filters(
+					'alex_tec_upcoming_events_button_classes',
+					array( 'alex-tec-events__button', 'wp-element-button' ),
+					$atts
+				)
+			)
+		);
+
+		wp_enqueue_style( self::STYLE_HANDLE );
 
 		ob_start();
-		require $view;
-		return (string) ob_get_clean();
+		require alex_tec_components_locate_view( 'upcoming-events', $layout );
+		$html = (string) ob_get_clean();
+
+		/**
+		 * Filters the rendered HTML of the component.
+		 *
+		 * @param string               $html   Rendered HTML.
+		 * @param array<string, mixed> $atts   Sanitized shortcode attributes.
+		 * @param int[]                $events Displayed event IDs.
+		 */
+		return (string) apply_filters( 'alex_tec_upcoming_events_html', $html, $atts, $events );
 	}
 
 	/**
-	 * Nettoie une liste de slugs séparés par des virgules.
+	 * Sanitizes a comma-separated list of slugs.
 	 *
-	 * @param mixed $value Valeur du shortcode.
+	 * @param mixed $value Raw value.
 	 * @return string[]
 	 */
 	private function sanitize_slugs( $value ) {
@@ -143,13 +209,13 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Analyse les filtres "taxonomie:terme-1,terme-2|autre-taxonomie:terme".
+	 * Parses filters written as "taxonomy:term-1,term-2|other-taxonomy:term".
 	 *
-	 * Les blocs invalides et les taxonomies non associées aux événements sont
-	 * ignorés. Des blocs répétés pour une même taxonomie sont fusionnés.
+	 * Invalid blocks and taxonomies not attached to events are ignored.
+	 * Repeated blocks for the same taxonomy are merged.
 	 *
-	 * @param mixed  $value Valeur de l'attribut taxonomies.
-	 * @param string $post_type Type de contenu à filtrer.
+	 * @param mixed  $value     Value of the `taxonomies` attribute.
+	 * @param string $post_type Post type to filter.
 	 * @return array<string, string[]>
 	 */
 	public function parse_taxonomy_filters( $value, $post_type = self::POST_TYPE ) {
@@ -182,11 +248,14 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Retourne les identifiants des prochains événements.
+	 * Returns the IDs of the next events.
 	 *
-	 * @param int                      $count Nombre maximum.
-	 * @param array<int|string, mixed> $tax_query Filtres taxonomiques.
-	 * @param bool                     $featured_first Place les événements mis en avant en tête.
+	 * Events marked "Hide from event listings" in The Events Calendar are
+	 * excluded.
+	 *
+	 * @param int                      $count          Maximum number of events.
+	 * @param array<int|string, mixed> $tax_query      Taxonomy filters.
+	 * @param bool                     $featured_first Put featured events first.
 	 * @return int[]
 	 */
 	private function get_upcoming_events( $count, array $tax_query, $featured_first ) {
@@ -205,10 +274,23 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 					'compare' => '>=',
 					'type'    => 'DATETIME',
 				),
+				array(
+					'relation' => 'OR',
+					array(
+						'key'     => '_EventHideFromUpcoming',
+						'compare' => 'NOT EXISTS',
+					),
+					array(
+						'key'     => '_EventHideFromUpcoming',
+						'value'   => 'yes',
+						'compare' => '!=',
+					),
+				),
 			),
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
 		);
+
 		if ( $tax_query ) {
 			$args['tax_query'] = $tax_query;
 		}
@@ -249,40 +331,17 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Construit les filtres taxonomiques utiles.
+	 * Builds the taxonomy query.
 	 *
-	 * @param mixed    $taxonomy_value Syntaxe multi-taxonomies.
-	 * @param mixed    $cats_value Anciennes catégories TEC.
-	 * @param string[] $tag_slugs Anciennes étiquettes WordPress.
-	 * @param string   $taxonomy_relation Relation entre les taxonomies.
+	 * @param mixed  $taxonomy_value    Multi-taxonomy filter syntax.
+	 * @param string $taxonomy_relation Relation between taxonomies.
 	 * @return array<int|string, mixed>
 	 */
-	private function build_tax_query( $taxonomy_value, $cats_value, array $tag_slugs, $taxonomy_relation ) {
+	private function build_tax_query( $taxonomy_value, $taxonomy_relation ) {
 		$tax_query = array(
 			'relation' => $taxonomy_relation,
 		);
-		$filters   = array();
-
-		if ( '' !== trim( (string) $taxonomy_value ) ) {
-			$filters = $this->parse_taxonomy_filters( $taxonomy_value );
-		} elseif ( '' !== trim( (string) $cats_value ) ) {
-			// Compatibilité avec l'ancien attribut `cats`, désormais déprécié.
-			$filters = $this->parse_taxonomy_filters(
-				self::LEGACY_CATS_TAXONOMY . ':' . (string) $cats_value
-			);
-		}
-
-		if (
-			$tag_slugs
-			&& taxonomy_exists( self::LEGACY_TAGS_TAXONOMY )
-			&& is_object_in_taxonomy( self::POST_TYPE, self::LEGACY_TAGS_TAXONOMY )
-		) {
-			$existing_tags = isset( $filters[ self::LEGACY_TAGS_TAXONOMY ] )
-				? $filters[ self::LEGACY_TAGS_TAXONOMY ]
-				: array();
-
-			$filters[ self::LEGACY_TAGS_TAXONOMY ] = array_values( array_unique( array_merge( $existing_tags, $tag_slugs ) ) );
-		}
+		$filters   = $this->parse_taxonomy_filters( $taxonomy_value );
 
 		foreach ( $filters as $taxonomy => $terms ) {
 			if ( ! $terms ) {
@@ -301,9 +360,9 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Exécute une requête d'identifiants.
+	 * Runs an ID-only query.
 	 *
-	 * @param array<string, mixed> $args Paramètres WP_Query.
+	 * @param array<string, mixed> $args WP_Query arguments.
 	 * @return int[]
 	 */
 	private function run_query( array $args ) {
@@ -312,9 +371,9 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Indique si TEC a marqué l'événement comme mis en avant.
+	 * Tells whether The Events Calendar marks the event as featured.
 	 *
-	 * @param int $event_id Identifiant.
+	 * @param int $event_id Event ID.
 	 * @return bool
 	 */
 	public function is_featured_event( $event_id ) {
@@ -322,10 +381,10 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Formate la date de début.
+	 * Formats the start date.
 	 *
-	 * @param int    $event_id Identifiant.
-	 * @param string $format Format WordPress.
+	 * @param int    $event_id Event ID.
+	 * @param string $format   PHP date format.
 	 * @return string
 	 */
 	public function format_event_date( $event_id, $format ) {
@@ -340,30 +399,36 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Formate la plage horaire.
+	 * Formats the time range, e.g. "2:00 pm – 4:00 pm".
 	 *
-	 * @param int $event_id Identifiant.
+	 * All-day events return an empty string.
+	 *
+	 * @param int    $event_id Event ID.
+	 * @param string $format   PHP time format.
 	 * @return string
 	 */
-	public function format_event_time_range( $event_id ) {
+	public function format_event_time_range( $event_id, $format = '' ) {
+		$format = $format ? $format : (string) get_option( 'time_format' );
+
+		if ( function_exists( 'tribe_event_is_all_day' ) && tribe_event_is_all_day( $event_id ) ) {
+			return '';
+		}
+
 		if ( function_exists( 'tribe_get_start_date' ) && function_exists( 'tribe_get_end_date' ) ) {
-			$start = tribe_get_start_date( $event_id, false, 'H:i' );
-			$end   = tribe_get_end_date( $event_id, false, 'H:i' );
+			$start = (string) tribe_get_start_date( $event_id, false, $format );
+			$end   = (string) tribe_get_end_date( $event_id, false, $format );
 		} else {
 			$start_meta = get_post_meta( $event_id, '_EventStartDate', true );
 			$end_meta   = get_post_meta( $event_id, '_EventEndDate', true );
 			$start_time = $start_meta ? strtotime( $start_meta ) : false;
 			$end_time   = $end_meta ? strtotime( $end_meta ) : false;
-			$start      = $start_time ? date_i18n( 'H:i', $start_time ) : '';
-			$end        = $end_time ? date_i18n( 'H:i', $end_time ) : '';
+			$start      = $start_time ? date_i18n( $format, $start_time ) : '';
+			$end        = $end_time ? date_i18n( $format, $end_time ) : '';
 		}
 
 		if ( ! $start || ! $end ) {
 			return '';
 		}
-
-		$start = str_replace( ':', 'h', $start );
-		$end   = str_replace( ':', 'h', $end );
 
 		return $start === $end ? $start : $start . ' – ' . $end;
 	}
