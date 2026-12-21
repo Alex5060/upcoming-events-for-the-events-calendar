@@ -1,38 +1,54 @@
 <?php
 /**
- * Helpers shared by the modules.
+ * Helper functions.
  *
- * @package Alex_TEC_Components
+ * @package Upcoming_Events_For_TEC
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Returns the path of a module view, letting the theme override it.
+ * Returns the path of a view, letting the theme override it.
  *
  * A theme (or child theme) can copy a view to
- * `alex-tec-components/<module>/<view>.php` to replace it.
+ * `upcoming-events-for-the-events-calendar/<view>.php` to replace it.
  *
- * @param string $module Module folder name, e.g. `single-event-hero`.
- * @param string $view   View name without extension, e.g. `hero`.
+ * @param string $view View name without extension, e.g. `grid`.
  * @return string Absolute path of the view to include.
  */
-function alex_tec_components_locate_view( $module, $view ) {
-	$module   = sanitize_key( $module );
+function uetec_locate_view( $view ) {
 	$view     = sanitize_key( $view );
-	$default  = ALEX_TEC_COMPONENTS_PATH . 'modules/' . $module . '/views/' . $view . '.php';
-	$override = locate_template( 'alex-tec-components/' . $module . '/' . $view . '.php' );
+	$default  = UETEC_PATH . 'views/' . $view . '.php';
+	$override = locate_template( 'upcoming-events-for-the-events-calendar/' . $view . '.php' );
 	$path     = $override ? $override : $default;
 
 	/**
-	 * Filters the path of a module view.
+	 * Filters the path of a view.
 	 *
 	 * @param string $path    Path that will be included.
-	 * @param string $module  Module folder name.
 	 * @param string $view    View name.
 	 * @param string $default Path of the view shipped with the plugin.
 	 */
-	$path = (string) apply_filters( 'alex_tec_components_view_path', $path, $module, $view, $default );
+	$path = (string) apply_filters( 'uetec_view_path', $path, $view, $default );
 
 	return is_readable( $path ) ? $path : $default;
+}
+
+/**
+ * Renders the upcoming events shortcode.
+ *
+ * Public callback: a theme can register its own shortcode name with it, e.g.
+ * `add_shortcode( 'my_events', 'uetec_render_upcoming_events' );`.
+ *
+ * @param array<string, mixed>|string $atts          Shortcode attributes.
+ * @param string|null                 $content       Unused enclosed content.
+ * @param string                      $shortcode_tag Shortcode name that was called.
+ * @return string
+ */
+function uetec_render_upcoming_events( $atts = array(), $content = null, $shortcode_tag = '' ) {
+	return UETEC_Upcoming_Events::instance()->render_shortcode(
+		(array) $atts,
+		$content,
+		$shortcode_tag
+	);
 }

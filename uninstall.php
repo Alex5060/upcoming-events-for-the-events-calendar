@@ -1,8 +1,8 @@
 <?php
 /**
- * Rien à supprimer : l'extension ne stocke aucune option.
+ * Nothing to delete: the plugin stores no option.
  *
- * @package Alex_TEC_Components
+ * @package Upcoming_Events_For_TEC
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;

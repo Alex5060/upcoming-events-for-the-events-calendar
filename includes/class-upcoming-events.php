@@ -2,7 +2,7 @@
 /**
  * Upcoming events shortcode.
  *
- * @package Alex_TEC_Components
+ * @package Upcoming_Events_For_TEC
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,11 +10,11 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Displays a selection of upcoming The Events Calendar events.
  */
-class Alex_TEC_Upcoming_Events_Shortcode {
+class UETEC_Upcoming_Events {
 
 	const POST_TYPE    = 'tribe_events';
-	const SHORTCODE    = 'alex-tec-upcoming-events';
-	const STYLE_HANDLE = 'alex-tec-upcoming-events';
+	const SHORTCODE    = 'uetec_upcoming_events';
+	const STYLE_HANDLE = 'uetec-upcoming-events';
 
 	/**
 	 * Shared instance.
@@ -53,9 +53,9 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	public function register_assets() {
 		wp_register_style(
 			self::STYLE_HANDLE,
-			ALEX_TEC_COMPONENTS_URL . 'modules/upcoming-events/assets/upcoming-events.css',
+			UETEC_URL . 'assets/css/upcoming-events.css',
 			array(),
-			ALEX_TEC_COMPONENTS_VERSION
+			UETEC_VERSION
 		);
 
 		if ( $this->current_post_uses_shortcode() ) {
@@ -80,7 +80,7 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 
 		foreach ( (array) $shortcode_tags as $tag => $callback ) {
 			if (
-				( self::SHORTCODE === $tag || 'alex_tec_render_upcoming_events' === $callback )
+				( self::SHORTCODE === $tag || 'uetec_render_upcoming_events' === $callback )
 				&& has_shortcode( $post->post_content, $tag )
 			) {
 				return true;
@@ -108,7 +108,7 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 				'taxonomy_relation' => 'AND',
 				'heading'           => '',
 				'button_url'        => '',
-				'button_label'      => __( 'View all events', 'alex-tec-components' ),
+				'button_label'      => __( 'View all events', 'upcoming-events-for-the-events-calendar' ),
 				'class'             => '',
 				'layout'            => 'grid',
 				'date_format'       => 'j F',
@@ -136,8 +136,8 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 			: (string) get_option( 'time_format' );
 		$custom_classes = preg_split( '/\s+/', trim( (string) $atts['class'] ) );
 		$classes        = array(
-			'alex-tec-events',
-			'alex-tec-events--' . $layout,
+			'uetec-events',
+			'uetec-events--' . $layout,
 		);
 
 		foreach ( (array) $custom_classes as $custom_class ) {
@@ -154,7 +154,7 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 		 * @param string[]             $classes Classes.
 		 * @param array<string, mixed> $atts    Sanitized shortcode attributes.
 		 */
-		$classes = array_unique( array_map( 'sanitize_html_class', (array) apply_filters( 'alex_tec_upcoming_events_classes', $classes, $atts ) ) );
+		$classes = array_unique( array_map( 'sanitize_html_class', (array) apply_filters( 'uetec_wrapper_classes', $classes, $atts ) ) );
 
 		/**
 		 * Filters the CSS classes of the optional button.
@@ -166,8 +166,8 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 			array_map(
 				'sanitize_html_class',
 				(array) apply_filters(
-					'alex_tec_upcoming_events_button_classes',
-					array( 'alex-tec-events__button', 'wp-element-button' ),
+					'uetec_button_classes',
+					array( 'uetec-events__button', 'wp-element-button' ),
 					$atts
 				)
 			)
@@ -176,7 +176,7 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 		wp_enqueue_style( self::STYLE_HANDLE );
 
 		ob_start();
-		require alex_tec_components_locate_view( 'upcoming-events', $layout );
+		require uetec_locate_view( $layout );
 		$html = (string) ob_get_clean();
 
 		/**
@@ -186,7 +186,7 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 		 * @param array<string, mixed> $atts   Sanitized shortcode attributes.
 		 * @param int[]                $events Displayed event IDs.
 		 */
-		return (string) apply_filters( 'alex_tec_upcoming_events_html', $html, $atts, $events );
+		return (string) apply_filters( 'uetec_html', $html, $atts, $events );
 	}
 
 	/**
@@ -311,7 +311,7 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 		 * @param int                          $count      Maximum number of events.
 		 * @param bool|null                    $featured   Featured filter, null for all events.
 		 */
-		$repository = apply_filters( 'alex_tec_upcoming_events_repository', $repository, $count, $featured );
+		$repository = apply_filters( 'uetec_repository', $repository, $count, $featured );
 
 		return array_map( 'intval', (array) $repository->get_ids() );
 	}
