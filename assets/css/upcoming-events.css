@@ -8,6 +8,8 @@
 	--uetec-events-radius: 16px;
 	--uetec-events-featured-bg: rgba(0, 0, 0, .03);
 
+	/* Layouts adapt to the width of the component, not of the screen. */
+	container-type: inline-size;
 	margin: 1.25rem 0;
 }
 
@@ -104,7 +106,7 @@
 
 .uetec-event-row__link {
 	display: grid;
-	grid-template-columns: 150px 1fr;
+	grid-template-columns: minmax(7.5rem, max-content) minmax(0, 1fr);
 	align-items: center;
 	gap: 1rem;
 	padding: .9rem 1rem;
@@ -132,6 +134,7 @@
 
 .uetec-event-row__title {
 	font-size: 1rem;
+	line-height: 1.35;
 }
 
 .uetec-events__cta {
@@ -166,34 +169,30 @@
 	content: "★ ";
 }
 
-@media (max-width: 900px) {
+@container (max-width: 900px) {
 	.uetec-events__grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
 
-@media (max-width: 600px) {
+@container (max-width: 560px) {
 	.uetec-events__grid {
 		grid-template-columns: 1fr;
 	}
+}
 
+/* Narrow lists (sidebars, home page cards, phones): date above title. */
+@container (max-width: 420px) {
 	.uetec-event-row__link {
 		grid-template-columns: 1fr;
 		align-items: start;
-		gap: .5rem;
-		text-align: left;
+		gap: .35rem;
 	}
 
 	.uetec-event-row__when {
 		display: flex;
-		flex-direction: row;
+		flex-wrap: wrap;
 		align-items: baseline;
-		gap: .6rem;
-	}
-
-	.uetec-event-row__title {
-		display: block;
-		line-height: 1.35;
-		text-align: left;
+		gap: .2rem .6rem;
 	}
 }
