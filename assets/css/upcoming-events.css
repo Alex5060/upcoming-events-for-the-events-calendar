@@ -8,8 +8,15 @@
 	--uetec-events-radius: 16px;
 	--uetec-events-featured-bg: rgba(0, 0, 0, .03);
 
-	/* Layouts adapt to the width of the component, not of the screen. */
+	/*
+	 * Layouts adapt to the width of the component, not of the screen. A
+	 * container cannot size itself from its content, so the component always
+	 * takes the full width available (it would collapse in a centered column).
+	 */
 	container-type: inline-size;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
 	margin: 1.25rem 0;
 }
 
@@ -107,6 +114,7 @@
 .uetec-event-row__link {
 	display: grid;
 	grid-template-columns: minmax(7.5rem, max-content) minmax(0, 1fr);
+	text-align: start;
 	align-items: center;
 	gap: 1rem;
 	padding: .9rem 1rem;
