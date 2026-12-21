@@ -30,19 +30,19 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 	<?php else : ?>
 		<ul class="alex-tec-events__list">
-			<?php foreach ( $events as $event_id ) : ?>
-				<li class="<?php echo esc_attr( 'alex-tec-event-row' . ( $this->is_featured_event( $event_id ) ? ' is-featured' : '' ) ); ?>">
-					<a class="alex-tec-event-row__link" href="<?php echo esc_url( get_permalink( $event_id ) ); ?>">
+			<?php foreach ( $events as $alex_tec_event_id ) : ?>
+				<li class="<?php echo esc_attr( 'alex-tec-event-row' . ( $this->is_featured_event( $alex_tec_event_id ) ? ' is-featured' : '' ) ); ?>">
+					<a class="alex-tec-event-row__link" href="<?php echo esc_url( get_permalink( $alex_tec_event_id ) ); ?>">
 						<span class="alex-tec-event-row__when">
 							<span class="alex-tec-event-row__date">
-								<?php echo esc_html( $this->format_event_date( $event_id, $atts['date_format'] ) ); ?>
+								<?php echo esc_html( $this->format_event_date( $alex_tec_event_id, $atts['date_format'] ) ); ?>
 							</span>
-							<?php $time_label = $this->format_event_time_range( $event_id, $time_format ); ?>
-							<?php if ( $time_label ) : ?>
-								<span class="alex-tec-event-row__time"><?php echo esc_html( $time_label ); ?></span>
+							<?php $alex_tec_time_label = $this->format_event_time_range( $alex_tec_event_id, $time_format ); ?>
+							<?php if ( $alex_tec_time_label ) : ?>
+								<span class="alex-tec-event-row__time"><?php echo esc_html( $alex_tec_time_label ); ?></span>
 							<?php endif; ?>
 						</span>
-						<span class="alex-tec-event-row__title"><?php echo esc_html( get_the_title( $event_id ) ); ?></span>
+						<span class="alex-tec-event-row__title"><?php echo esc_html( get_the_title( $alex_tec_event_id ) ); ?></span>
 					</a>
 				</li>
 			<?php endforeach; ?>

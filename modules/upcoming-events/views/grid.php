@@ -30,45 +30,45 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 	<?php else : ?>
 		<div class="alex-tec-events__grid">
-			<?php foreach ( $events as $event_id ) : ?>
+			<?php foreach ( $events as $alex_tec_event_id ) : ?>
 				<?php
-				$permalink = get_permalink( $event_id );
-				$thumbnail = get_the_post_thumbnail(
-					$event_id,
+				$alex_tec_permalink = get_permalink( $alex_tec_event_id );
+				$alex_tec_thumbnail = get_the_post_thumbnail(
+					$alex_tec_event_id,
 					'medium_large',
 					array(
 						'class'   => 'alex-tec-event__thumb',
 						'loading' => 'lazy',
 					)
 				);
-				$terms      = get_the_terms( $event_id, 'tribe_events_cat' );
-				$excerpt    = ! empty( $atts['show_excerpt'] )
-					? wp_trim_words( get_the_excerpt( $event_id ), 22 )
+				$alex_tec_terms     = get_the_terms( $alex_tec_event_id, 'tribe_events_cat' );
+				$alex_tec_excerpt   = ! empty( $atts['show_excerpt'] )
+					? wp_trim_words( get_the_excerpt( $alex_tec_event_id ), 22 )
 					: '';
-				$featured   = $this->is_featured_event( $event_id );
+				$alex_tec_featured  = $this->is_featured_event( $alex_tec_event_id );
 				?>
-				<article class="<?php echo esc_attr( 'alex-tec-event ' . ( $thumbnail ? 'alex-tec-event--has-thumb' : 'alex-tec-event--no-thumb' ) . ( $featured ? ' is-featured' : '' ) ); ?>">
-					<a class="alex-tec-event__link" href="<?php echo esc_url( $permalink ); ?>">
-						<?php if ( $thumbnail ) : ?>
-							<div class="alex-tec-event__media"><?php echo wp_kses_post( $thumbnail ); ?></div>
+				<article class="<?php echo esc_attr( 'alex-tec-event ' . ( $alex_tec_thumbnail ? 'alex-tec-event--has-thumb' : 'alex-tec-event--no-thumb' ) . ( $alex_tec_featured ? ' is-featured' : '' ) ); ?>">
+					<a class="alex-tec-event__link" href="<?php echo esc_url( $alex_tec_permalink ); ?>">
+						<?php if ( $alex_tec_thumbnail ) : ?>
+							<div class="alex-tec-event__media"><?php echo wp_kses_post( $alex_tec_thumbnail ); ?></div>
 						<?php endif; ?>
 
 						<div class="alex-tec-event__body">
 							<div class="alex-tec-event__date">
-								<?php echo esc_html( $this->format_event_date( $event_id, $atts['date_format'] ) ); ?>
+								<?php echo esc_html( $this->format_event_date( $alex_tec_event_id, $atts['date_format'] ) ); ?>
 							</div>
-							<h4 class="alex-tec-event__title"><?php echo esc_html( get_the_title( $event_id ) ); ?></h4>
+							<h4 class="alex-tec-event__title"><?php echo esc_html( get_the_title( $alex_tec_event_id ) ); ?></h4>
 
-							<?php if ( ! is_wp_error( $terms ) && $terms ) : ?>
+							<?php if ( ! is_wp_error( $alex_tec_terms ) && $alex_tec_terms ) : ?>
 								<div class="alex-tec-event__badges">
-									<?php foreach ( $terms as $term ) : ?>
-										<span class="alex-tec-event__badge"><?php echo esc_html( $term->name ); ?></span>
+									<?php foreach ( $alex_tec_terms as $alex_tec_term ) : ?>
+										<span class="alex-tec-event__badge"><?php echo esc_html( $alex_tec_term->name ); ?></span>
 									<?php endforeach; ?>
 								</div>
 							<?php endif; ?>
 
-							<?php if ( $excerpt ) : ?>
-								<div class="alex-tec-event__excerpt"><?php echo esc_html( $excerpt ); ?></div>
+							<?php if ( $alex_tec_excerpt ) : ?>
+								<div class="alex-tec-event__excerpt"><?php echo esc_html( $alex_tec_excerpt ); ?></div>
 							<?php endif; ?>
 						</div>
 					</a>
