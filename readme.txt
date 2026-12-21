@@ -4,7 +4,7 @@ Tags: events, the events calendar, upcoming events, shortcode, event header
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.1.0
+Stable tag: 3.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Upcoming events grid or list with taxonomy filters, and a clean hero header for 
 This plugin adds two independent components to [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/):
 
 * **Upcoming events**: a shortcode that displays the next events as a card grid or a compact list, filtered by any event taxonomy, with featured events first.
-* **Single event hero**: a header for events built with the block editor, showing the title, date and time, venue, address, cost and the event categories as badges.
+* **Single event hero**: a header for events built with the block editor, showing the title, date and time, venue, address, cost, the event categories as badges and a status badge when the event is happening now, ended, canceled or postponed.
 
 The Events Calendar 6.0 or later must be installed and active. Without it, the components stay inactive and an admin notice explains why.
 
@@ -47,6 +47,8 @@ Events are fetched through The Events Calendar itself, so they follow its rules:
 
 The hero replaces the default header of single events built with the block editor. The "Event Date Time" block is hidden on those pages because the hero already shows the same information.
 
+A status badge is shown only when it matters: "Happening now", "Ended", "Canceled" or "Postponed" (the last two come from The Events Calendar event status, with its reason). A canceled event keeps its date and venue but hides its cost; a postponed event shows its date as "Originally scheduled for…".
+
 If your theme ships its own `tribe/events/single-event-blocks.php` template, the theme template is used and you can call `alex_tec_components_render_event_hero()` from it.
 
 = Customization =
@@ -62,6 +64,8 @@ Filters for developers:
 * `alex_tec_event_hero_taxonomies`: taxonomies shown as badges. Default `array( 'tribe_events_cat' )`.
 * `alex_tec_event_hero_link_terms`: link badges to their archive. Default `true`.
 * `alex_tec_event_hero_max_terms`: maximum badges per taxonomy, `0` for no limit.
+* `alex_tec_event_hero_status`: hero status, empty or `ongoing`, `ended`, `canceled`, `postponed`.
+* `alex_tec_event_hero_show_calendar_links`: show "Add to calendar" links (Google Calendar, iCalendar) in the hero. Default `false`.
 * `alex_tec_event_hero_hide_datetime_block`: hide the "Event Date Time" block below the hero. Default `true`.
 * `alex_tec_event_hero_data` and `alex_tec_event_hero_html`: hero data and HTML.
 * `alex_tec_upcoming_events_classes`, `alex_tec_upcoming_events_button_classes` and `alex_tec_upcoming_events_html`: shortcode classes and HTML.
@@ -87,6 +91,12 @@ No. The plugin only adds components to The Events Calendar and does nothing on i
 The hero is used for events built with the block editor. Check that your theme does not provide its own `tribe/events/single-event-blocks.php` template; if it does, call `alex_tec_components_render_event_hero()` from it.
 
 == Changelog ==
+
+= 3.2.0 =
+
+* New: status badge in the hero for ongoing, ended, canceled and postponed events, with the reason entered in The Events Calendar.
+* Canceled events hide their cost; postponed events show their date as "Originally scheduled for…".
+* New: optional "Add to calendar" links in the hero, disabled by default (`alex_tec_event_hero_show_calendar_links`).
 
 = 3.1.0 =
 
