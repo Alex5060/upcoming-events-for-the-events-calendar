@@ -1,4 +1,13 @@
+/*
+ * Customize from the theme with these properties, e.g.
+ * .alex-tec-events { --alex-tec-events-featured-bg: #f3effd; }
+ */
 .alex-tec-events {
+	--alex-tec-events-card-bg: #fff;
+	--alex-tec-events-border: rgba(0, 0, 0, .08);
+	--alex-tec-events-radius: 16px;
+	--alex-tec-events-featured-bg: rgba(0, 0, 0, .03);
+
 	margin: 1.25rem 0;
 }
 
@@ -19,9 +28,9 @@
 .alex-tec-event,
 .alex-tec-event-row {
 	overflow: hidden;
-	border: 1px solid rgba(0, 0, 0, .08);
-	border-radius: 16px;
-	background: #fff;
+	border: 1px solid var(--alex-tec-events-border);
+	border-radius: var(--alex-tec-events-radius);
+	background: var(--alex-tec-events-card-bg);
 }
 
 .alex-tec-event {
@@ -129,30 +138,23 @@
 	margin-top: .9rem;
 }
 
-.alex-tec-events__button.wp-element-button {
-	padding: .65rem 1rem;
-	border: 1px solid rgba(0, 0, 0, .1);
-	border-radius: 999px;
-	background: var(--ast-global-color-0, #30318d);
-	color: var(--ast-global-color-5, #fff);
+/* The button inherits the theme's `wp-element-button` styles. */
+.alex-tec-events__button {
+	display: inline-block;
 	text-decoration: none;
-}
-
-.alex-tec-events__button.wp-element-button:hover {
-	filter: brightness(.95);
 }
 
 .alex-tec-events__empty {
 	padding: .9rem 1rem;
 	border: 1px dashed rgba(0, 0, 0, .25);
-	border-radius: 16px;
+	border-radius: var(--alex-tec-events-radius);
 	opacity: .85;
 }
 
 .alex-tec-event.is-featured,
 .alex-tec-event-row.is-featured {
 	border-color: rgba(0, 0, 0, .16);
-	background: rgba(123, 63, 228, .06);
+	background: var(--alex-tec-events-featured-bg);
 	box-shadow: 0 10px 24px rgba(0, 0, 0, .08);
 }
 
