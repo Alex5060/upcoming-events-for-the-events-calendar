@@ -44,7 +44,11 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Registers the stylesheet; it is only enqueued when the shortcode renders.
+	 * Registers the stylesheet and enqueues it in the head when the current
+	 * post content uses the shortcode.
+	 *
+	 * Elsewhere (widgets, templates), the stylesheet is enqueued when the
+	 * shortcode renders and is printed in the footer.
 	 */
 	public function register_assets() {
 		wp_register_style(
@@ -53,6 +57,37 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 			array(),
 			ALEX_TEC_COMPONENTS_VERSION
 		);
+
+		if ( $this->current_post_uses_shortcode() ) {
+			wp_enqueue_style( self::STYLE_HANDLE );
+		}
+	}
+
+	/**
+	 * Tells whether the current singular post contains the shortcode or any
+	 * alias registered with the same callback.
+	 *
+	 * @return bool
+	 */
+	private function current_post_uses_shortcode() {
+		global $shortcode_tags;
+
+		$post = is_singular() ? get_queried_object() : null;
+
+		if ( ! $post instanceof WP_Post || false === strpos( $post->post_content, '[' ) ) {
+			return false;
+		}
+
+		foreach ( (array) $shortcode_tags as $tag => $callback ) {
+			if (
+				( self::SHORTCODE === $tag || 'alex_tec_render_upcoming_events' === $callback )
+				&& has_shortcode( $post->post_content, $tag )
+			) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
