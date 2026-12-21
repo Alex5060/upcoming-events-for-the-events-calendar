@@ -13,8 +13,6 @@ jobs:
 
   plugin-check:
     uses: Alex5060/wp-plugin-ci/.github/workflows/plugin-check.yml@v1
-    with:
-      slug: alex-tec-components
 
   release:
     needs: [lint, plugin-check]
@@ -22,6 +20,3 @@ jobs:
     permissions:
       contents: write
     uses: Alex5060/wp-plugin-ci/.github/workflows/release.yml@v1
-    with:
-      slug: alex-tec-components
-      main-file: alex-tec-components.php

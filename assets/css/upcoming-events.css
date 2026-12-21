@@ -1,0 +1,206 @@
+/*
+ * Customize from the theme with these properties, e.g.
+ * .uetec-events { --uetec-events-featured-bg: #f3effd; }
+ */
+.uetec-events {
+	--uetec-events-card-bg: #fff;
+	--uetec-events-border: rgba(0, 0, 0, .08);
+	--uetec-events-radius: 16px;
+	--uetec-events-featured-bg: rgba(0, 0, 0, .03);
+
+	/*
+	 * Layouts adapt to the width of the component, not of the screen. A
+	 * container cannot size itself from its content, so the component always
+	 * takes the full width available (it would collapse in a centered column).
+	 */
+	container-type: inline-size;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	margin: 1.25rem 0;
+}
+
+.uetec-events__header {
+	margin-bottom: .75rem;
+}
+
+.uetec-events__title {
+	margin: 0;
+}
+
+.uetec-events__grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.uetec-event,
+.uetec-event-row {
+	overflow: hidden;
+	border: 1px solid var(--uetec-events-border);
+	border-radius: var(--uetec-events-radius);
+	background: var(--uetec-events-card-bg);
+}
+
+.uetec-event {
+	transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.uetec-event:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 24px rgba(0, 0, 0, .08);
+}
+
+.uetec-event__link {
+	display: block;
+	color: inherit;
+	text-decoration: none;
+}
+
+.uetec-event__media {
+	overflow: hidden;
+	aspect-ratio: 16 / 9;
+}
+
+.uetec-event__thumb {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.uetec-event__body {
+	padding: .9rem 1rem 1rem;
+}
+
+.uetec-event__date {
+	margin-bottom: .35rem;
+	font-size: .9rem;
+	opacity: .75;
+}
+
+.uetec-event__title {
+	margin: 0 0 .5rem;
+	font-size: 1.05rem;
+	line-height: 1.25;
+}
+
+.uetec-event__badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .4rem;
+}
+
+.uetec-event__badge {
+	padding: .18rem .5rem;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, .06);
+	font-size: .78rem;
+}
+
+.uetec-event__excerpt {
+	margin-top: .5rem;
+	opacity: .85;
+}
+
+.uetec-events__list {
+	display: grid;
+	gap: .65rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.uetec-event-row__link {
+	display: grid;
+	grid-template-columns: minmax(7.5rem, max-content) minmax(0, 1fr);
+	text-align: start;
+	align-items: center;
+	gap: 1rem;
+	padding: .9rem 1rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+.uetec-event-row__when {
+	display: grid;
+	gap: .15rem;
+}
+
+.uetec-event-row__date {
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1.1;
+	white-space: nowrap;
+}
+
+.uetec-event-row__time {
+	font-size: .9rem;
+	white-space: nowrap;
+	opacity: .75;
+}
+
+.uetec-event-row__title {
+	font-size: 1rem;
+	line-height: 1.35;
+}
+
+.uetec-events__cta {
+	margin-top: .9rem;
+}
+
+/* The button inherits the theme's `wp-element-button` styles. */
+.uetec-events__button {
+	display: inline-block;
+	text-decoration: none;
+}
+
+.uetec-events__empty {
+	padding: .9rem 1rem;
+	border: 1px dashed rgba(0, 0, 0, .25);
+	border-radius: var(--uetec-events-radius);
+	opacity: .85;
+}
+
+.uetec-event.is-featured,
+.uetec-event-row.is-featured {
+	border-color: rgba(0, 0, 0, .16);
+	background: var(--uetec-events-featured-bg);
+	box-shadow: 0 10px 24px rgba(0, 0, 0, .08);
+}
+
+.uetec-event-row.is-featured .uetec-event-row__date {
+	font-weight: 800;
+}
+
+.uetec-event-row.is-featured .uetec-event-row__title::before {
+	content: "★ ";
+}
+
+@container (max-width: 900px) {
+	.uetec-events__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container (max-width: 560px) {
+	.uetec-events__grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Narrow lists (sidebars, home page cards, phones): date above title. */
+@container (max-width: 420px) {
+	.uetec-event-row__link {
+		grid-template-columns: 1fr;
+		align-items: start;
+		gap: .35rem;
+	}
+
+	.uetec-event-row__when {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: .2rem .6rem;
+	}
+}

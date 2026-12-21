@@ -1,43 +1,34 @@
-# Alex TEC Components
+# Upcoming Events for The Events Calendar
 
-WordPress plugin adding reusable components to
-[The Events Calendar](https://wordpress.org/plugins/the-events-calendar/).
+WordPress plugin that lists upcoming events of
+[The Events Calendar](https://wordpress.org/plugins/the-events-calendar/) as a
+grid or a list, with multi-taxonomy filters and featured events first.
 User documentation lives in [`readme.txt`](readme.txt).
 
-## Modules
+Companion plugin:
+[Event Pages for The Events Calendar](https://github.com/Alex5060/event-pages-for-the-events-calendar).
+This repository was *Alex TEC Components* (`TEC-events-block`) until 3.2.0;
+its single event hero moved to the companion plugin in 4.0.0.
 
-| Module | What it does |
+## Structure
+
+| Path | Role |
 | --- | --- |
-| `modules/upcoming-events` | `[alex-tec-upcoming-events]` shortcode: grid or list of upcoming events, multi-taxonomy filters, featured events first |
-| `modules/single-event-hero` | Hero header for single events built with the block editor, with taxonomy badges; overrides TEC's `single-event-blocks` template unless the theme provides one |
+| `upcoming-events-for-the-events-calendar.php` | Bootstrap, dependency check, shortcode, translations |
+| `includes/class-upcoming-events.php` | Shortcode attributes, TEC repository queries, rendering |
+| `includes/functions.php` | Public callback (`uetec_render_upcoming_events()`) and theme-overridable views |
+| `views/grid.php`, `views/list.php` | Markup, overridable in `your-theme/upcoming-events-for-the-events-calendar/` |
+| `assets/css/upcoming-events.css` | Styles and CSS custom properties |
+| `languages/` | POT and bundled French translation |
 
-Each module has its own bootstrap, classes, views and assets, so it can be
-extracted into a separate plugin. The only shared code is
-`includes/functions.php` (theme-overridable views).
-
-## Extension points
-
-- Views: copy them to `your-theme/alex-tec-components/<module>/<view>.php`.
-- Styles: CSS custom properties at the top of each stylesheet.
-- Filters: listed in `readme.txt` under *Customization*.
-
-The plugin contains nothing specific to a site or theme. Site-specific
-compatibility (legacy shortcodes, CSS classes, colors) belongs in the theme and
-can be built on the filters above.
-
-## Translations
-
-Source strings are in English. `languages/` ships the POT and a French
-translation, loaded for installs outside WordPress.org; translations from
-translate.wordpress.org take precedence.
+Prefix: `uetec_` for PHP, `uetec-` for CSS.
 
 ## CI and releases
 
 `.github/workflows/ci.yml` calls the shared workflows of
 [`Alex5060/wp-plugin-ci`](https://github.com/Alex5060/wp-plugin-ci): PHP lint,
 Plugin Check on the `git archive` package (see `.gitattributes`) and, on a
-`vX.Y.Z` tag, a GitHub release with `alex-tec-components.zip`.
+`vX.Y.Z` tag, a GitHub release with `upcoming-events-for-the-events-calendar.zip`.
 
-To release: bump `Version:` in `alex-tec-components.php`,
-`ALEX_TEC_COMPONENTS_VERSION` and `Stable tag:` in `readme.txt`, commit, then
-push a `vX.Y.Z` tag.
+To release: bump `Version:` and `UETEC_VERSION` in the main file and
+`Stable tag:` in `readme.txt`, commit, then push a `vX.Y.Z` tag.
