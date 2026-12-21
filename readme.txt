@@ -4,7 +4,7 @@ Tags: events, the events calendar, upcoming events, shortcode, event header
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,7 @@ This plugin adds two independent components to [The Events Calendar](https://wor
 * **Upcoming events**: a shortcode that displays the next events as a card grid or a compact list, filtered by any event taxonomy, with featured events first.
 * **Single event hero**: a header for events built with the block editor, showing the title, date and time, venue, address, cost and the event categories as badges.
 
-The Events Calendar must be installed and active. Without it, the components stay inactive and an admin notice explains why.
+The Events Calendar 6.0 or later must be installed and active. Without it, the components stay inactive and an admin notice explains why.
 
 = Upcoming events shortcode =
 
@@ -41,7 +41,7 @@ Example: the next three events in the `workshops` category or tagged `family`:
 
 `[alex-tec-upcoming-events layout="list" taxonomies="tribe_events_cat:workshops|post_tag:family" taxonomy_relation="OR"]`
 
-Events marked "Hide from event listings" in The Events Calendar are never shown.
+Events are fetched through The Events Calendar itself, so they follow its rules: an event stays listed until it ends, occurrences of recurring events (Events Calendar Pro) are listed individually, time zones are respected and events marked "Hide from event listings" are never shown.
 
 = Single event hero =
 
@@ -65,9 +65,14 @@ Filters for developers:
 * `alex_tec_event_hero_hide_datetime_block`: hide the "Event Date Time" block below the hero. Default `true`.
 * `alex_tec_event_hero_data` and `alex_tec_event_hero_html`: hero data and HTML.
 * `alex_tec_upcoming_events_classes`, `alex_tec_upcoming_events_button_classes` and `alex_tec_upcoming_events_html`: shortcode classes and HTML.
+* `alex_tec_upcoming_events_repository`: The Events Calendar repository used to fetch the events, before the query runs.
 * `alex_tec_components_view_path`: path of any view.
 
 == Frequently Asked Questions ==
+
+= Why is an event that already started still listed? =
+
+Events stay listed until they end, as in The Events Calendar views. A one-day training from 9 am to 5 pm is listed until 5 pm.
 
 = Does it work without The Events Calendar? =
 
@@ -82,6 +87,15 @@ No. The plugin only adds components to The Events Calendar and does nothing on i
 The hero is used for events built with the block editor. Check that your theme does not provide its own `tribe/events/single-event-blocks.php` template; if it does, call `alex_tec_components_render_event_hero()` from it.
 
 == Changelog ==
+
+= 3.1.0 =
+
+* Upcoming events are fetched through The Events Calendar repository instead of a custom query.
+* Ongoing events now stay listed until they end, like in The Events Calendar views.
+* Occurrences of recurring events (Events Calendar Pro) are listed individually.
+* Event time zones are respected.
+* Requires The Events Calendar 6.0 or later.
+* New `alex_tec_upcoming_events_repository` filter.
 
 = 3.0.0 =
 

@@ -250,8 +250,10 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	/**
 	 * Returns the IDs of the next events.
 	 *
-	 * Events marked "Hide from event listings" in The Events Calendar are
-	 * excluded.
+	 * Events are fetched through The Events Calendar repository, so its own
+	 * rules apply: events stay listed until they end, recurring event
+	 * occurrences, time zones and "Hide from event listings" are handled by
+	 * The Events Calendar.
 	 *
 	 * @param int                      $count          Maximum number of events.
 	 * @param array<int|string, mixed> $tax_query      Taxonomy filters.
@@ -259,75 +261,59 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	 * @return int[]
 	 */
 	private function get_upcoming_events( $count, array $tax_query, $featured_first ) {
-		$args = array(
-			'post_type'           => self::POST_TYPE,
-			'post_status'         => 'publish',
-			'posts_per_page'      => $count,
-			'fields'              => 'ids',
-			'orderby'             => 'meta_value',
-			'order'               => 'ASC',
-			'meta_key'            => '_EventStartDate',
-			'meta_query'          => array(
-				array(
-					'key'     => '_EventStartDate',
-					'value'   => current_time( 'mysql' ),
-					'compare' => '>=',
-					'type'    => 'DATETIME',
-				),
-				array(
-					'relation' => 'OR',
-					array(
-						'key'     => '_EventHideFromUpcoming',
-						'compare' => 'NOT EXISTS',
-					),
-					array(
-						'key'     => '_EventHideFromUpcoming',
-						'value'   => 'yes',
-						'compare' => '!=',
-					),
-				),
-			),
-			'ignore_sticky_posts' => true,
-			'no_found_rows'       => true,
-		);
-
-		if ( $tax_query ) {
-			$args['tax_query'] = $tax_query;
-		}
-
 		if ( ! $featured_first ) {
-			return $this->run_query( $args );
+			return $this->query_events( $count, $tax_query );
 		}
 
-		$featured_args                       = $args;
-		$featured_args['meta_query'][]       = array(
-			'key'     => '_tribe_featured',
-			'value'   => '1',
-			'compare' => '=',
-		);
-		$featured_ids                        = $this->run_query( $featured_args );
+		$featured_ids = $this->query_events( $count, $tax_query, true );
 
 		if ( count( $featured_ids ) >= $count ) {
 			return array_slice( $featured_ids, 0, $count );
 		}
 
-		$normal_args                   = $args;
-		$normal_args['posts_per_page'] = $count - count( $featured_ids );
-		$normal_args['post__not_in']   = $featured_ids;
-		$normal_args['meta_query'][]   = array(
-			'relation' => 'OR',
-			array(
-				'key'     => '_tribe_featured',
-				'compare' => 'NOT EXISTS',
-			),
-			array(
-				'key'     => '_tribe_featured',
-				'value'   => '1',
-				'compare' => '!=',
-			),
+		return array_values(
+			array_merge(
+				$featured_ids,
+				$this->query_events( $count - count( $featured_ids ), $tax_query, false )
+			)
 		);
+	}
 
-		return array_values( array_merge( $featured_ids, $this->run_query( $normal_args ) ) );
+	/**
+	 * Queries upcoming and ongoing events.
+	 *
+	 * @param int                      $count     Maximum number of events.
+	 * @param array<int|string, mixed> $tax_query Taxonomy filters.
+	 * @param bool|null                $featured  Only featured (true), only
+	 *                                            non-featured (false) or all (null).
+	 * @return int[]
+	 */
+	private function query_events( $count, array $tax_query, $featured = null ) {
+		$repository = tribe_events()
+			->where( 'status', 'publish' )
+			->where( 'ends_after', 'now' )
+			->where( 'hidden_from_upcoming', false )
+			->order_by( 'event_date', 'ASC' )
+			->per_page( $count );
+
+		if ( null !== $featured ) {
+			$repository->where( 'featured', (bool) $featured );
+		}
+
+		if ( $tax_query ) {
+			$repository->by( 'tax_query', $tax_query );
+		}
+
+		/**
+		 * Filters The Events Calendar repository before the events are fetched.
+		 *
+		 * @param Tribe__Repository__Interface $repository Events repository.
+		 * @param int                          $count      Maximum number of events.
+		 * @param bool|null                    $featured   Featured filter, null for all events.
+		 */
+		$repository = apply_filters( 'alex_tec_upcoming_events_repository', $repository, $count, $featured );
+
+		return array_map( 'intval', (array) $repository->get_ids() );
 	}
 
 	/**
@@ -360,24 +346,13 @@ class Alex_TEC_Upcoming_Events_Shortcode {
 	}
 
 	/**
-	 * Runs an ID-only query.
-	 *
-	 * @param array<string, mixed> $args WP_Query arguments.
-	 * @return int[]
-	 */
-	private function run_query( array $args ) {
-		$query = new WP_Query( $args );
-		return is_array( $query->posts ) ? array_map( 'intval', $query->posts ) : array();
-	}
-
-	/**
 	 * Tells whether The Events Calendar marks the event as featured.
 	 *
 	 * @param int $event_id Event ID.
 	 * @return bool
 	 */
 	public function is_featured_event( $event_id ) {
-		return '1' === get_post_meta( $event_id, '_tribe_featured', true );
+		return (bool) get_post_meta( $event_id, '_tribe_featured', true );
 	}
 
 	/**
