@@ -3,7 +3,7 @@
  * Plugin Name:       Alex TEC Components
  * Plugin URI:        https://github.com/Alex5060/TEC-events-block
  * Description:       Reusable components for The Events Calendar: upcoming events grid or list, and a hero header for single events.
- * Version:           3.1.0
+ * Version:           3.2.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  the-events-calendar
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALEX_TEC_COMPONENTS_VERSION', '3.1.0' );
+define( 'ALEX_TEC_COMPONENTS_VERSION', '3.2.0' );
 define( 'ALEX_TEC_COMPONENTS_MIN_TEC_VERSION', '6.0' );
 define( 'ALEX_TEC_COMPONENTS_FILE', __FILE__ );
 define( 'ALEX_TEC_COMPONENTS_PATH', plugin_dir_path( __FILE__ ) );
