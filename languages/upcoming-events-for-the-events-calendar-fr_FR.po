@@ -1,10 +1,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Upcoming Events for The Events Calendar 4.0.0\n"
+"Project-Id-Version: Upcoming Events for The Events Calendar\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/upcoming-events-for-the-events-calendar\n"
-"POT-Creation-Date: 2026-12-21 19:12+0000\n"
-"PO-Revision-Date: 2026-12-21 19:12+0000\n"
+"POT-Creation-Date: 2026-12-25 22:40+0000\n"
+"PO-Revision-Date: 2026-12-25 22:40+0000\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
