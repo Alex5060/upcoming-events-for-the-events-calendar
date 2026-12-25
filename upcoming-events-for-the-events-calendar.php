@@ -3,12 +3,12 @@
  * Plugin Name:       Upcoming Events for The Events Calendar
  * Plugin URI:        https://github.com/Alex5060/upcoming-events-for-the-events-calendar
  * Description:       Upcoming events grid or list for The Events Calendar, filtered by any taxonomy, with featured events first.
- * Version:           4.0.0
+ * Version:           4.0.1
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  the-events-calendar
- * Author:            Alex5060
- * Author URI:        https://github.com/Alex5060
+ * Author:            Alexandre Eeckhout
+ * Author URI:        https://profiles.wordpress.org/aeeckhout/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       upcoming-events-for-the-events-calendar
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'UETEC_VERSION', '4.0.0' );
+define( 'UETEC_VERSION', '4.0.1' );
 define( 'UETEC_MIN_TEC_VERSION', '6.0' );
 define( 'UETEC_FILE', __FILE__ );
 define( 'UETEC_PATH', plugin_dir_path( __FILE__ ) );

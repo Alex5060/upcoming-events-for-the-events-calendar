@@ -4,7 +4,7 @@ Tags: events, the events calendar, upcoming events, shortcode, event grid
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,18 +75,15 @@ No. The plugin only lists events from The Events Calendar.
 
 == Changelog ==
 
+= 4.0.1 =
+
+* First release on the WordPress.org plugin directory.
+
 = 4.0.0 =
 
-* Renamed from Alex TEC Components to Upcoming Events for The Events Calendar. The single event hero moved to its own plugin, Event Pages for The Events Calendar.
-* New shortcode name `[uetec_upcoming_events]`; the former `[alex-tec-upcoming-events]` is gone.
-* Renamed functions, hooks, CSS classes and custom properties to the `uetec` prefix; theme view overrides move to `upcoming-events-for-the-events-calendar/`.
+* Shortcode `[uetec_upcoming_events]`: card grid or compact list of upcoming events, filtered by any taxonomy, featured events first.
+* Events fetched through The Events Calendar repository: ongoing events stay listed until they end, recurring occurrences and time zones follow The Events Calendar.
+* Theme-overridable views, CSS custom properties and developer filters.
+* Bundled French translation.
 
-= 3.1.0 =
-
-* Upcoming events are fetched through The Events Calendar repository: ongoing events stay listed until they end, recurring occurrences and time zones are handled by The Events Calendar.
-* Requires The Events Calendar 6.0 or later.
-
-= 3.0.0 =
-
-* Theme-independent release with English source strings and a bundled French translation.
-* `taxonomies` replaces the `cats` and `tags` attributes; new `time_format` attribute.
+Earlier versions were private releases.

@@ -1,5 +1,7 @@
 # Upcoming Events for The Events Calendar
 
+![Upcoming Events for The Events Calendar](.wordpress-org/banner-1544x500.png)
+
 WordPress plugin that lists upcoming events of
 [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/) as a
 grid or a list, with multi-taxonomy filters and featured events first.
